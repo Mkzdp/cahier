@@ -78,31 +78,27 @@ h2{margin:0 0 14px;font-size:14px;font-weight:600;color:var(--mute)}
 .folder{position:relative}
 .folder>a{display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 4px 4px;border-radius:16px}
 .fart{position:relative;width:100%;aspect-ratio:160/128;container-type:inline-size}
-.fart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.fart .fb{fill:color-mix(in srgb,var(--c) 78%,#000)}
-.fart .ff{fill:var(--c)}
-.fart .fs{fill:#fff;opacity:.95}
-.fart .fhl{fill:#fff;opacity:.18}
-.fart .fsh{fill:#000;opacity:.10}
-.femo{position:absolute;left:0;right:0;top:33%;bottom:4%;display:grid;place-items:center;font-size:30cqw;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.18))}
-.femo.ico{color:#fff;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.2))}
-.femo.ico svg{position:static;width:34cqw;height:34cqw;stroke-width:1.6}
+.fart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 6px 10px rgba(0,0,0,.16))}
+.fart .fb{fill:color-mix(in srgb,var(--c) 62%,#000);stroke:rgba(255,255,255,.22);stroke-width:1.4}
+.fart .ff{fill:color-mix(in srgb,var(--c) 88%,#fff);stroke:rgba(255,255,255,.3);stroke-width:1.4}
+.fart .fhl{stroke:none}
+.femo{position:absolute;left:0;right:0;top:30%;bottom:4%;display:grid;place-items:center;font-size:30cqw;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.18))}
+.femo.ico{color:rgba(255,255,255,.9);filter:none}
+.femo.ico svg{position:static;width:30cqw;height:30cqw;stroke-width:1.15}
 .emos .ic{color:var(--ink)}
 .emos .ic svg{width:26px;height:26px}
 .emos.icons{max-height:250px}
 .bsub{font-size:13px;color:var(--mute);font-weight:500;margin-top:4px}
 .femo.none svg{position:static;width:30cqw;height:30cqw;stroke:#fff;opacity:.75;stroke-width:1.6;fill:none}
-.fbadge{position:absolute;right:7%;top:30%;width:13cqw;height:13cqw;display:grid;place-items:center}
-.fbadge svg{position:static;width:100%;height:100%;fill:#fff;stroke:none;opacity:.92}
+.fbadge{position:absolute;right:6%;top:28%;width:12cqw;height:12cqw;display:grid;place-items:center}
+.fbadge svg{position:static;width:100%;height:100%;fill:rgba(255,255,255,.85);stroke:none}
 .fname{font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;max-width:100%;padding:0 30px}.fmeta{font-size:13px;color:var(--mute)}
 .fart svg,.femo,.fbadge{transition:transform .22s cubic-bezier(.3,.7,.4,1)}
-.fart .ff,.fart .fhl,.fart .fsh{transform-box:fill-box;transform-origin:50% 100%;transition:transform .28s cubic-bezier(.3,.7,.4,1)}
-.fart .fs{transform-box:fill-box;transition:transform .28s cubic-bezier(.3,.7,.4,1)}
+.fart .ff,.fart .fhl{transform-box:fill-box;transform-origin:50% 100%;transition:transform .28s cubic-bezier(.3,.7,.4,1)}
 .folder>a:active .fart svg{transform:scale(.95)}
 .folder>a:active .femo{transform:scale(.92)}
 .folder.opening .fart svg{transform:scale(1.06)}
-.folder.opening .ff,.folder.opening .fhl,.folder.opening .fsh{transform:scaleY(.8) skewX(-4deg)}
-.folder.opening .fs{transform:translateY(-14%)}
+.folder.opening .ff,.folder.opening .fhl{transform:scaleY(.8) skewX(-4deg)}
 .folder.opening .femo{transform:translateY(12%) scale(.9)}
 #view.enter>*{animation:viewIn .32s cubic-bezier(.3,.7,.4,1) both}
 #view.enter>*:nth-child(2){animation-delay:.04s}#view.enter>*:nth-child(3){animation-delay:.08s}#view.enter>*:nth-child(n+4){animation-delay:.12s}
@@ -317,7 +313,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,10);
 const KEY='cahier-v1';
-const COLORS=[['#2F5BEA','Bleu'],['#D9480F','Orange'],['#2B8A3E','Vert'],['#AE3EC9','Violet'],['#0C8599','Turquoise'],['#E67700','Ambre'],['#C2255C','Rose'],['#6B7080','Gris']];
+const COLORS=[['#2F5BEA','Bleu'],['#D9480F','Orange'],['#2B8A3E','Vert'],['#AE3EC9','Violet'],['#0C8599','Turquoise'],['#E67700','Ambre'],['#C2255C','Rose'],['#6B7080','Gris'],['#2C2D33','Noir']];
 // Icônes dessinées pour les dossiers (traits blancs sur le dossier).
 const FICONS={
  book:['Livre','<path d="M4 18.5V5a2 2 0 0 1 2-2h14v13H6.5a2.5 2.5 0 0 0 0 5H20v-5"/><path d="M8 7h8"/>'],
@@ -352,7 +348,7 @@ const ficon=(k,cls)=>FICONS[k]?`<svg class="${cls||''}" viewBox="0 0 24 24" fill
 const EMOJIS=['📐','🧮','➗','📚','📖','✏️','📝','🇫🇷','🇬🇧','🇪🇸','🇩🇪','🌍','🗺️','🏛️','⚖️','🧪','🔬','🧬','⚛️','🌱','🦠','💻','🤖','🎨','🎵','🎭','⚽','🏀','🧠','💡','⭐','❤️','🔥','🚀','📅','🎓','💼','📌'];
 const firstEmoji=v=>{v=String(v||'').trim();if(!v)return'';try{if(window.Intl&&Intl.Segmenter){const it=new Intl.Segmenter('fr',{granularity:'grapheme'}).segment(v)[Symbol.iterator]().next();return it.value?it.value.segment:'';}}catch(e){}return Array.from(v).slice(0,2).join('');};
 function folderArt(f){
-  return `<div class="fart" style="--c:${f.color}"><svg viewBox="0 0 160 128" aria-hidden="true" style="filter:drop-shadow(0 4px 7px rgba(0,0,0,.13))"><path class="fb" d="M14 6h34c5 0 8 2 11 6l5 6h82a12 12 0 0 1 12 12v84a12 12 0 0 1-12 12H14A12 12 0 0 1 2 114V18A12 12 0 0 1 14 6Z"/><path class="ff" d="M14 34h132a12 12 0 0 1 12 12v68a12 12 0 0 1-12 12H14A12 12 0 0 1 2 114V46a12 12 0 0 1 12-12Z"/><path class="fhl" d="M14 34h132a12 12 0 0 1 12 12v3H2v-3a12 12 0 0 1 12-12Z"/><path class="fsh" d="M2 112v2a12 12 0 0 0 12 12h132a12 12 0 0 0 12-12v-2a12 12 0 0 1-12 12H14A12 12 0 0 1 2 112Z"/></svg>${f.icon&&FICONS[f.icon]?`<div class="femo ico">${ficon(f.icon)}</div>`:f.emoji?`<div class="femo">${esc(f.emoji)}</div>`:''}${f.fav?`<div class="fbadge" title="Favori">${IC.star}</div>`:''}</div>`;
+  return `<div class="fart" style="--c:${f.color}"><svg viewBox="0 0 160 128" aria-hidden="true"><defs><linearGradient id="fg-${f.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".5" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#000" stop-opacity=".08"/></linearGradient></defs><path class="fb" d="M16 4h30c6 0 9 2 12.5 6.5L62 15h82a14 14 0 0 1 14 14v83a14 14 0 0 1-14 14H16A14 14 0 0 1 2 112V18A14 14 0 0 1 16 4Z"/><path class="ff" d="M16 30h128a14 14 0 0 1 14 14v68a14 14 0 0 1-14 14H16A14 14 0 0 1 2 112V44a14 14 0 0 1 14-14Z"/><path class="fhl" fill="url(#fg-${f.id})" d="M16 30h128a14 14 0 0 1 14 14v68a14 14 0 0 1-14 14H16A14 14 0 0 1 2 112V44a14 14 0 0 1 14-14Z"/></svg>${f.icon&&FICONS[f.icon]?`<div class="femo ico">${ficon(f.icon)}</div>`:f.emoji?`<div class="femo">${esc(f.emoji)}</div>`:''}${f.fav?`<div class="fbadge" title="Favori">${IC.star}</div>`:''}</div>`;
 }
 const emojiField=(sel,icon)=>`<div style="font-size:14px;font-weight:500">Icône</div><div class="emos icons" role="radiogroup" aria-label="Icône"><label title="Rien"><input type="radio" name="emoji" value=""${!sel&&!icon?' checked':''}><span></span><b class="no">Aucune</b></label>${Object.keys(FICONS).map(k=>`<label class="ic" title="${FICONS[k][0]}"><input type="radio" name="emoji" value="i:${k}"${k===icon?' checked':''} aria-label="${FICONS[k][0]}"><span></span>${ficon(k)}</label>`).join('')}</div><div class="bsub">Ou un emoji</div><div class="emos" role="radiogroup" aria-label="Emoji">${[...new Set([...(sel&&!EMOJIS.includes(sel)?[sel]:[]),...EMOJIS])].map(e=>`<label><input type="radio" name="emoji" value="${esc(e)}"${e===sel?' checked':''} aria-label="${esc(e)}"><span></span>${esc(e)}</label>`).join('')}</div><label class="f">Ou tape ton emoji (clavier 😀 de l’iPad)<input type="text" name="emoji2" maxlength="16" placeholder="😀" autocomplete="off" data-noselect></label>`;
 // Renvoie {icon, emoji} : une icône dessinée OU un emoji.
