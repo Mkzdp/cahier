@@ -898,7 +898,7 @@ const TOOLS=[
  ['shape','rect','Rectangle','<rect x="5" y="8" width="22" height="16" rx="2" stroke-width="2.2"/>'],
  ['shape','ellipse','Cercle','<circle cx="16" cy="16" r="10.5" stroke-width="2.2"/>']];
 const TOOL_GROUPS=[[0],[1,2,3,4],[5,6,7,8]];
-const HINTS={pen:'Stylo : écris avec l’Apple Pencil ou le doigt',hl:'Surligneur : le surlignage passe sous l’encre et le texte',eraser:'Gomme : frotte sur un trait pour l’effacer',lasso:'Lasso : entoure des traits ou du texte, puis fais-les glisser',shape:'Formes : fais glisser sur la page pour tracer',text:'Texte : touche la page pour écrire au clavier, ou touche un texte pour le modifier'};
+const HINTS={pen:'Stylo : reste appuyé à la fin d’un trait pour le rendre bien droit ou bien rond',hl:'Surligneur : reste appuyé à la fin pour un trait bien droit',eraser:'Gomme : frotte sur un trait pour l’effacer',lasso:'Lasso : entoure des traits ou du texte, puis fais-les glisser',shape:'Formes : fais glisser sur la page pour tracer',text:'Texte : touche la page pour écrire au clavier, ou touche un texte pour le modifier'};
 const PAL={pen:['#1B1E28','#495057','#868E96','#FFFFFF','#E03131','#FF6B6B','#C2255C','#F06595','#AE3EC9','#862E9C','#7048E8','#364FC7','#2F5BEA','#1C7ED6','#4DABF7','#0C8599','#12B886','#2B8A3E','#74B816','#FAB005','#E67700','#D9480F','#8D5524','#5C3D2E'],
  hl:['#FFD43B','#FFEC99','#FFA94D','#FFD8A8','#FF8787','#F783AC','#FCC2D7','#DA77F2','#B197FC','#E5DBFF','#74C0FC','#A5D8FF','#63E6BE','#69DB7C','#B2F2BB','#CED4DA']};
 const kindOf=t=>t==='hl'?'hl':'pen';
@@ -1038,7 +1038,7 @@ function bindCanvas(cv,i){
     e.preventDefault();const p=at(e),t=ed.tool;
     const ae=document.activeElement;
     if(ae&&ae.tagName==='TEXTAREA'){ae.blur();if(t==='text')return;}
-    if(t==='pen'||t==='hl'){snap();const hl=t==='hl';const st={p:[p],c:ed.col[t],w:hl?[14,22,30][ed.size.hl]:[1.8,3.2,5.5][ed.size.pen],op:hl?.4:1,hl};ed.p.sheets[i].strokes.push(st);ed.act={kind:'ink',i,stroke:st};}
+    if(t==='pen'||t==='hl'){snap();const hl=t==='hl';const st={p:[p],c:ed.col[t],w:hl?[14,22,30][ed.size.hl]:[1.8,3.2,5.5][ed.size.pen],op:hl?.4:1,hl};ed.p.sheets[i].strokes.push(st);ed.act={kind:'ink',i,stroke:st};holdWatch(ed.act,p);}
     else if(t==='eraser'){snap();ed.act={kind:'erase',i,hit:false};erase(i,p);}
     else if(t==='shape'){ed.act={kind:'shape',i,a:p,stroke:{p:[],c:ed.col.shape,w:[1.8,3.2,5.5][ed.size.shape],op:1,hl:false}};}
     else if(t==='lasso'){
@@ -1057,7 +1057,8 @@ function bindCanvas(cv,i){
     if(pan){$('#desk').scrollTop-=e.clientY-pan.y;pan.y=e.clientY;return;}
     const a=ed.act;if(!a||a.i!==i)return;
     let evs=e.getCoalescedEvents?e.getCoalescedEvents():[];if(!evs.length)evs=[e];
-    if(a.kind==='ink'){const n0=a.stroke.p.length;for(const ev of evs)a.stroke.p.push(at(ev));if(a.stroke.hl)redraw(i);else paintStroke(sheetEls[i].ctx,{...a.stroke,p:a.stroke.p.slice(Math.max(0,n0-1))});}
+    if(a.kind==='ink'&&a.snapped){const q=at(e);if(a.snapped==='line'){a.stroke.p=[a.stroke.p[0],[q[0],q[1],a.stroke.p[0][2]]];redraw(i);}return;}
+    if(a.kind==='ink'){const n0=a.stroke.p.length;for(const ev of evs)a.stroke.p.push(at(ev));holdWatch(a,a.stroke.p[a.stroke.p.length-1]);if(a.stroke.hl)redraw(i);else paintStroke(sheetEls[i].ctx,{...a.stroke,p:a.stroke.p.slice(Math.max(0,n0-1))});}
     else if(a.kind==='erase')for(const ev of evs)erase(i,at(ev));
     else if(a.kind==='shape'){a.b=at(e);a.stroke.p=shapePts(ed.shape,a.a,a.b).map(q=>[q[0],q[1],.5]);redraw(i);}
     else if(a.kind==='lasso'){a.pts.push(at(e));redraw(i);}
@@ -1066,7 +1067,7 @@ function bindCanvas(cv,i){
   const end=()=>{
     if(pan){pan=null;return;}
     const a=ed.act;if(!a||a.i!==i)return;ed.act=null;
-    if(a.kind==='ink'){a.stroke.p=a.stroke.p.map(q=>[Math.round(q[0]*10)/10,Math.round(q[1]*10)/10,q[2]]);touched();redraw(i);}
+    if(a.kind==='ink'){clearTimeout(a.ht);a.stroke.p=a.stroke.p.map(q=>[Math.round(q[0]*10)/10,Math.round(q[1]*10)/10,q[2]]);touched();redraw(i);}
     else if(a.kind==='erase'){if(!a.hit){ed.undo.pop();updUndo();}else touched();redraw(i);}
     else if(a.kind==='shape'){if(a.b&&Math.hypot(a.b[0]-a.a[0],a.b[1]-a.a[1])>6){snap();ed.p.sheets[i].strokes.push(a.stroke);touched();}redraw(i);}
     else if(a.kind==='lasso'){
@@ -1077,6 +1078,32 @@ function bindCanvas(cv,i){
     else if(a.kind==='move')touched();
   };
   cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+}
+/* Forme parfaite : si on garde le stylo immobile à la fin d'un trait, le trait est redressé. */
+function holdWatch(a,p){if(a.hp&&Math.hypot(p[0]-a.hp[0],p[1]-a.hp[1])<5)return;a.hp=p;clearTimeout(a.ht);a.ht=setTimeout(()=>{if(ed.act===a&&!a.snapped)snapShape(a);},550);}
+function recognize(pts){
+  if(pts.length<4)return null;
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,len=0;
+  pts.forEach((q,j)=>{x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1]);if(j)len+=Math.hypot(q[0]-pts[j-1][0],q[1]-pts[j-1][1]);});
+  const w=x1-x0,h=y1-y0,diag=Math.hypot(w,h);if(diag<20)return null;
+  const A=pts[0],B=pts[pts.length-1],chord=Math.hypot(B[0]-A[0],B[1]-A[1]),pr=(A[2]+B[2])/2||.5;
+  // Ligne droite : tous les points sont proches du segment début-fin.
+  if(chord>20){let m=0;pts.forEach(q=>{m=Math.max(m,Math.abs((B[0]-A[0])*(A[1]-q[1])-(A[0]-q[0])*(B[1]-A[1]))/chord);});if(m<Math.max(7,chord*.07))return{kind:'line',p:[[A[0],A[1],pr],[B[0],B[1],pr]]};}
+  // Forme fermée : la fin revient près du début.
+  if(chord>Math.max(30,diag*.35)||len<diag*1.6)return null;
+  const cx=(x0+x1)/2,cy=(y0+y1)/2,rx=w/2||1,ry=h/2||1;
+  const rs=pts.map(q=>Math.hypot((q[0]-cx)/rx,(q[1]-cy)/ry)),mr=rs.reduce((a,b)=>a+b,0)/rs.length,sd=Math.sqrt(rs.reduce((a,b)=>a+(b-mr)**2,0)/rs.length);
+  const tol=Math.min(w,h)*.14,edge=pts.filter(q=>Math.min(q[0]-x0,x1-q[0],q[1]-y0,y1-q[1])<tol).length/pts.length;
+  const corners=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]].filter(c=>pts.some(q=>Math.hypot(q[0]-c[0],q[1]-c[1])<Math.min(w,h)*.22)).length;
+  if(edge>.88&&corners>=3&&Math.min(w,h)>15)return{kind:'rect',p:[[x0,y0],[x1,y0],[x1,y1],[x0,y1],[x0,y0]].map(q=>[q[0],q[1],pr])};
+  if(sd<.16){let ex=rx,ey=ry;if(Math.max(rx,ry)/Math.min(rx,ry)<1.2)ex=ey=(rx+ry)/2;const o=[];for(let j=0;j<=64;j++){const t=j/64*Math.PI*2;o.push([Math.round((cx+ex*Math.cos(t))*10)/10,Math.round((cy+ey*Math.sin(t))*10)/10,pr]);}return{kind:ex===ey?'circle':'ellipse',p:o};}
+  return null;
+}
+function snapShape(a){
+  const r=recognize(a.stroke.p);if(!r)return;
+  a.stroke.p=r.p;a.snapped=r.kind;redraw(a.i);
+  if(navigator.vibrate)try{navigator.vibrate(10);}catch(e){}
+  hint({line:'Ligne droite ✓ (bouge pour l’ajuster)',circle:'Cercle parfait ✓',ellipse:'Ovale ✓',rect:'Rectangle ✓'}[r.kind]);
 }
 function nearStroke(s,p,r){const pts=s.p;for(let j=0;j<pts.length;j++){const a=pts[j],b=pts[j+1]||a;const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy;let u=L?((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L:0;u=Math.max(0,Math.min(1,u));if(Math.hypot(a[0]+u*dx-p[0],a[1]+u*dy-p[1])<r)return true;}return false;}
 // Ajoute des points sur les longs segments pour pouvoir couper un trait au bon endroit.
