@@ -1,5 +1,5 @@
 // Cahier : fonctionne hors ligne. Change VERSION à chaque mise à jour du site.
-const VERSION = 'cahier-v5';
+const VERSION = 'cahier-v6';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
