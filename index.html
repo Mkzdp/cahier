@@ -179,6 +179,9 @@ h2{margin:0 0 14px;font-size:14px;font-weight:600;color:var(--mute)}
 #editor{position:fixed;inset:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;display:flex;flex-direction:column;background:var(--desk);z-index:10}
 .bar{flex:none;display:flex;align-items:center;gap:4px;padding:6px 10px;padding-top:max(6px,env(safe-area-inset-top));padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right));background:var(--card);border-bottom:1px solid var(--line)}
 .back{display:inline-flex;align-items:center;gap:2px;height:44px;padding:0 10px 0 4px;border-radius:10px;color:var(--acc);font-size:16px;font-weight:500;border:0;background:none;max-width:30%}
+.ur svg{width:23px;height:23px;stroke-width:2.1}
+.zoompill{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(max(18px,env(safe-area-inset-bottom)) + 70px);z-index:21;height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:var(--card);box-shadow:0 4px 14px rgba(0,0,0,.15);font-size:13px;font-weight:600;color:var(--ink)}
+#sheets{transform-origin:0 0}
 .back span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .back svg{width:22px;height:22px;stroke-width:2.2}
 .ptitle{flex:1;text-align:center;font-weight:600;border:0;background:none;height:44px;border-radius:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}
@@ -222,7 +225,8 @@ h2{margin:0 0 14px;font-size:14px;font-weight:600;color:var(--mute)}
 .sheet{width:100%;aspect-ratio:820/1100;position:relative;border-radius:3px;box-shadow:0 2px 12px rgba(0,0,0,.14);overflow:hidden;color:#1B1E28}
 .pimg{object-fit:contain;pointer-events:none;-webkit-user-drag:none}
 .sheet .pimg{position:absolute;inset:0;width:100%;height:100%}
-.sheet canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-x pan-y pinch-zoom}
+.sheet canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-x pan-y}
+.desk{touch-action:pan-x pan-y}
 .finger .sheet canvas{touch-action:none}
 .sheet canvas.live{pointer-events:none}
 .tl{position:absolute;inset:0;pointer-events:none}
@@ -284,9 +288,9 @@ h2{margin:0 0 14px;font-size:14px;font-weight:600;color:var(--mute)}
 <section id="editor" hidden>
 <div class="bar">
 <button class="back" id="eback"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg><span id="ebackl"></span></button>
+<button class="ib ur" id="undo" aria-label="Annuler"><svg class="i" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+<button class="ib ur" id="redo" aria-label="Rétablir"><svg class="i" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
 <button class="ptitle" id="etitle" title="Renommer"></button>
-<button class="ib" id="undo" aria-label="Annuler"><svg class="i" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
-<button class="ib" id="redo" aria-label="Rétablir"><svg class="i" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
 <button class="ib" id="esheet" aria-label="Ajouter une page"><svg class="i" viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8ZM12 11v6M9 14h6"/></svg></button>
 <button class="ib" id="eshare" aria-label="Partager ou exporter"><svg class="i" viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg></button>
 <button class="ib" id="emore" aria-label="Plus d'options"><svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button>
@@ -297,6 +301,7 @@ h2{margin:0 0 14px;font-size:14px;font-weight:600;color:var(--mute)}
 </div>
 <div class="desk" id="desk"><div id="sheets"></div></div>
 <div class="ctxbar" id="ctxbar" role="toolbar" aria-label="Options de la sélection" hidden></div>
+<button class="zoompill" id="zoompill" hidden aria-label="Revenir à la taille normale"></button>
 <div class="hint" id="hint" style="opacity:0"></div>
 </section>
 
@@ -967,7 +972,7 @@ function touched(){ed.p.updated=Date.now();persist();}
 function updUndo(){$('#undo').disabled=!ed.undo.length;$('#redo').disabled=!ed.redo.length;}
 function setTitle(){$('#etitle').innerHTML=esc(ed.p.title)+' <small>· '+plural(ed.p.sheets.length,'page')+'</small>';}
 function fingerMode(){$('#editor').classList.toggle('finger',!!(db&&db.settings.fingerDraw));}
-function openEditor(p){fingerMode();
+function openEditor(p){fingerMode();if(ed.p!==p)ed.zoom=1;
   const fresh=ed.p!==p;
   if(fresh){ed.p=p;ed.undo=[];ed.redo=[];ed.sel=null;}
   $('#ebackl').textContent=folderOf(p.folder).name;
@@ -1058,7 +1063,7 @@ function styleTA(ta,t){const d=dims(ed.p);ta.className='tx f-'+t.f;placeTA(ta,t)
 function autosize(ta){ta.style.height='auto';ta.style.height=ta.scrollHeight+'px';}
 function buildSheets(){
   const p=ed.p;
-  const pd=dims(p);$('#sheets').style.width=`min(${pd[0]>=pd[1]?1160:820}px,100%)`;
+  setSheetsWidth();
   $('#sheets').innerHTML=p.sheets.map((s,i)=>`<div class="sheet" data-i="${i}" style="aspect-ratio:${dims(p).join('/')};${paperCss(p,s.img)}">${s.img?`<img class="pimg" data-img="${s.img}" alt="Image de la page ${i+1}">`:''}<canvas aria-label="Page ${i+1}, zone d'écriture"></canvas><canvas class="live" aria-hidden="true"></canvas><div class="tl">${s.texts.map(t=>`<textarea data-id="${t.id}" data-i="${i}" aria-label="Zone de texte" placeholder="Écris au clavier…"></textarea>`).join('')}</div><div class="pnum">${i+1} / ${p.sheets.length}</div></div>`).join('')+`<div class="addrow addsheet"><button class="btn" id="addsheet2">${IC.plus}Ajouter une page</button><button class="btn" id="addimg2">${IC.image}Ajouter une image</button></div>`;
   sheetEls.length=0;
   document.querySelectorAll('#sheets .sheet').forEach((el,i)=>{
@@ -1077,7 +1082,8 @@ function bindTA(ta){
 function wantScale(r){
   const dpr=devicePixelRatio||1,vv=window.visualViewport,z=vv?vv.scale:1;let k=dpr;
   if(z>1.05){const top=vv.offsetTop,bot=top+vv.height;if(r.bottom>top-100&&r.top<bot+100)k=dpr*Math.min(z,4);}
-  return Math.max(1,Math.min(k,Math.sqrt(12e6/(r.width*r.height))));
+  const dr=$('#desk').getBoundingClientRect(),vis=r.bottom>dr.top-200&&r.top<dr.bottom+200&&r.right>dr.left-200&&r.left<dr.right+200;
+  return Math.max(.5,Math.min(k,Math.sqrt((vis?12e6:1.2e6)/(r.width*r.height))));
 }
 function sizeSheets(force){
   if(!ed.p)return;const uw=dims(ed.p)[0];
@@ -1123,6 +1129,44 @@ function calcBox(){
   s.t.forEach(id=>{const t=sh.texts.find(x=>x.id===id),ta=sheetEls[s.i]?.el.querySelector(`[data-id="${id}"]`);const h=ta?ta.offsetHeight/ed.k:t.s*1.4;x0=Math.min(x0,t.x);y0=Math.min(y0,t.y);x1=Math.max(x1,t.x+t.w);y1=Math.max(y1,t.y+h);});
   s.box=[x0-8,y0-8,x1+8,y1+8];
 }
+/* Zoom à deux doigts : la page grandit vraiment (et reste nette), le zoom de Safari est bloqué. */
+function setSheetsWidth(){if(!ed.p)return;const pd=dims(ed.p);$('#sheets').style.width=`calc(min(${pd[0]>=pd[1]?1160:820}px, 100%) * ${ed.zoom||1})`;const z=$('#zoompill');z.hidden=(ed.zoom||1)===1;z.textContent=Math.round((ed.zoom||1)*100)+' % · Taille normale';}
+let pinch=null;
+function zoomTo(nz,mx,my){
+  const desk=$('#desk'),sh=$('#sheets'),dr=desk.getBoundingClientRect(),sr=sh.getBoundingClientRect(),oz=ed.zoom||1;
+  nz=Math.max(1,Math.min(4,nz));if(Math.abs(nz-oz)<.01&&mx==null)return;
+  const cx=(mx-sr.left)/oz,cy=(my-sr.top)/oz; // point du contenu sous les doigts, à la taille 1
+  ed.zoom=Math.round(nz*100)/100;setSheetsWidth();
+  const nr=sh.getBoundingClientRect();
+  desk.scrollLeft+=nr.left+cx*ed.zoom-mx;desk.scrollTop+=nr.top+cy*ed.zoom-my;
+}
+const pts2=e=>[...e.touches].filter(t=>t.touchType!=='stylus');
+$('#desk').addEventListener('touchstart',e=>{
+  const t=pts2(e);if(t.length!==2||!ed.p)return;e.preventDefault();
+  if(ed.act&&ed.act.kind==='ink'){const sh=ed.p.sheets[ed.act.i];sh.strokes=sh.strokes.filter(x=>x!==ed.act.stroke);clearLive(ed.act.i);const i=ed.act.i;ed.act=null;ed.undo.pop();updUndo();redraw(i);}
+  const d=Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY),mx=(t[0].clientX+t[1].clientX)/2,my=(t[0].clientY+t[1].clientY)/2;
+  const sr=$('#sheets').getBoundingClientRect();
+  pinch={d,mx,my,z:ed.zoom||1,ox:mx-sr.left,oy:my-sr.top,r:1,tx:0,ty:0};
+},{passive:false});
+$('#desk').addEventListener('touchmove',e=>{
+  if(!pinch)return;const t=pts2(e);if(t.length<2)return;e.preventDefault();
+  const d=Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY),mx=(t[0].clientX+t[1].clientX)/2,my=(t[0].clientY+t[1].clientY)/2;
+  pinch.r=Math.max(1/pinch.z,Math.min(4/pinch.z,d/pinch.d));pinch.tx=mx-pinch.mx;pinch.ty=my-pinch.my;pinch.cx=mx;pinch.cy=my;
+  $('#sheets').style.transform=`translate(${pinch.tx}px,${pinch.ty}px) translate(${pinch.ox}px,${pinch.oy}px) scale(${pinch.r}) translate(${-pinch.ox}px,${-pinch.oy}px)`;
+},{passive:false});
+const pinchEnd=e=>{
+  if(!pinch||pts2(e).length>=2)return;const p=pinch;pinch=null;
+  const sh=$('#sheets');sh.style.transform='';
+  if(p.cx==null)return;
+  // le point (ox,oy) du contenu doit finir sous le milieu des doigts
+  const desk=$('#desk'),nz=Math.max(1,Math.min(4,p.z*p.r));const cx=p.ox/p.z,cy=p.oy/p.z;
+  ed.zoom=Math.round(nz*100)/100;setSheetsWidth();
+  const nr=sh.getBoundingClientRect();desk.scrollLeft+=nr.left+cx*ed.zoom-p.cx;desk.scrollTop+=nr.top+cy*ed.zoom-p.cy;
+};
+$('#desk').addEventListener('touchend',pinchEnd);$('#desk').addEventListener('touchcancel',pinchEnd);
+// Bloque le zoom de Safari (geste « pinch » propre à iOS) dans l'éditeur.
+['gesturestart','gesturechange'].forEach(n=>$('#editor').addEventListener(n,e=>e.preventDefault(),{passive:false}));
+$('#zoompill').onclick=()=>{const dr=$('#desk').getBoundingClientRect();zoomTo(1,dr.left+dr.width/2,dr.top+dr.height/3);};
 let fingerTold=false;
 // Le Pencil ne doit jamais faire défiler la page ; le doigt, oui.
 document.getElementById('sheets').addEventListener('touchstart',e=>{if(db&&!db.settings.fingerDraw&&[...e.changedTouches].some(t=>t.touchType==='stylus'))e.preventDefault();},{passive:false});
