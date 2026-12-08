@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cahier</title>
-<meta name="description" content="Application web de prise de notes pour iPad, dans l'esprit d'un cahier numérique. On crée des dossiers de cours colorés, des chapitres et des pages lignées, quadrillées ou blanches, puis on écrit au stylet, surligne, gomme, dessine des formes, sélectionne au lasso et tape du texte. Les notes sont gardées dans le navigateur, avec favoris, récents, recherche et corbeille.">
+<meta name="description" content="Application web de prise de notes pour iPad, dans l'esprit d'un cahier numérique. On crée des dossiers de cours colorés, des chapitres et des pages lignées, quadrillées ou blanches, puis on écrit au stylet, surligne, gomme, dessine des formes, sélectionne au lasso et tape du texte. Avec un compte, les notes sont sauvegardées en ligne et retrouvées sur chaque appareil, avec favoris, récents, recherche et corbeille.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Cahier">
@@ -39,9 +39,27 @@ nav.side{width:240px;flex:none;background:var(--side);padding:28px 16px;padding-
 .nav{display:flex;align-items:center;gap:12px;height:44px;padding:0 12px;border-radius:10px;font-size:15px;color:var(--mute)}
 .nav.on{background:var(--card);color:var(--ink);font-weight:600}
 .nav em{margin-left:auto;font-style:normal;font-size:12px;color:var(--mute)}
-.save{margin-top:auto;padding:14px 12px;border-radius:12px;background:var(--card);font-size:13px;color:var(--mute)}
+.save{margin-top:auto;padding:14px 12px;border-radius:12px;background:var(--card);font-size:13px;color:var(--mute);overflow-wrap:anywhere}
 .save b{display:block;color:var(--ink);font-weight:600;margin-bottom:2px}
 .save.err b{color:var(--danger)}
+.save.ok b:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#2B8A3E;margin-right:6px;vertical-align:1px}
+/* Connexion */
+#auth{position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto;display:grid;place-items:center;padding:24px;padding-top:max(24px,env(safe-area-inset-top))}
+.acard{width:min(420px,100%);background:var(--card);border:1px solid var(--line);border-radius:22px;padding:32px 28px;display:flex;flex-direction:column;gap:16px;box-shadow:0 10px 40px rgba(0,0,0,.08)}
+.acard .logo{padding:0}
+.acard h1{font-size:28px}
+.acard p{margin:0;color:var(--mute)}
+.acard form{display:flex;flex-direction:column;gap:14px}
+.acard label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500}
+.acard input,.dlg input[type=password]{height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:16px;padding:0 14px}
+.acard .btn{height:50px;font-size:16px}
+.aerr{color:var(--danger);font-size:14px}
+.aok{color:#2B8A3E;font-size:14px}
+.alink{border:0;background:none;color:var(--acc);font-weight:500;min-height:44px;font-size:15px}
+.alink.mute{color:var(--mute);font-weight:400;font-size:14px}
+.acc{display:flex;flex-direction:column;gap:14px;max-width:560px;padding:22px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.acc p{margin:0;color:var(--mute)}
+.acc .em{font-size:18px;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
 main#view{flex:1;padding:32px clamp(16px,4vw,40px) 60px;padding-top:max(32px,env(safe-area-inset-top));display:flex;flex-direction:column;gap:28px}
 #hb{display:flex;flex-direction:column;gap:28px}
 .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -173,11 +191,28 @@ h2{margin:0 0 14px;font-size:14px;font-weight:600;color:var(--mute)}
 <a class="nav" href="#recents" data-nav="recents"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="lbl2">Récents</span></a>
 <a class="nav" href="#favoris" data-nav="favoris"><svg class="i" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9Z"/></svg><span class="lbl2">Favoris</span><em id="nfav"></em></a>
 <a class="nav" href="#partages" data-nav="partages"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2 .7 3 2.8 3 6"/></svg><span class="lbl2">Partagés avec moi</span></a>
+<a class="nav" href="#compte" data-nav="compte"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg><span class="lbl2">Mon compte</span></a>
 <a class="nav" href="#corbeille" data-nav="corbeille"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span class="lbl2">Corbeille</span><em id="ntrash"></em></a>
-<div class="save" id="save"></div>
+<a class="save" id="save" href="#compte"></a>
 </nav>
 <main id="view"></main>
 </div>
+
+<section id="auth" hidden>
+<div class="acard">
+<div class="logo"><span><svg class="i" viewBox="0 0 24 24" style="width:18px;height:18px;stroke-width:2.2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>Cahier</div>
+<h1 id="atitle">Connexion</h1>
+<p id="asub">Connecte-toi pour retrouver tes cours sur tous tes appareils.</p>
+<form id="aform" novalidate>
+<label>Adresse e-mail<input type="email" name="email" autocomplete="email" autocapitalize="off" spellcheck="false" required></label>
+<label>Mot de passe<input type="password" name="pw" autocomplete="current-password" minlength="6" required></label>
+<div class="aerr" id="aerr" role="alert"></div>
+<button class="btn pri" id="ago">Se connecter</button>
+</form>
+<button class="alink" id="aswitch" type="button">Pas encore de compte ? Créer un compte</button>
+<button class="alink mute" id="alocal" type="button">Continuer sans compte (notes gardées sur cet appareil seulement)</button>
+</div>
+</section>
 
 <section id="editor" hidden>
 <div class="bar">
@@ -254,14 +289,16 @@ function seed(){
   ];
   return{v:1,folders:[fm,ff,fh,fa],pages,trashFolders:[],settings:{pencilOnly:false}};
 }
+const emptyDb=()=>({v:1,folders:[],pages:[],trashFolders:[],settings:{pencilOnly:false}});
+function readDb(k){try{const o=JSON.parse(localStorage.getItem(k)||'null');if(o&&o.folders&&o.pages){o.settings=o.settings||{pencilOnly:false};o.trashFolders=o.trashFolders||[];return o;}}catch(e){}return null;}
 function load(){
-  try{const s=localStorage.getItem(KEY);if(s){const o=JSON.parse(s);if(o&&o.folders&&o.pages){db=o;db.settings=db.settings||{pencilOnly:false};db.trashFolders=db.trashFolders||[];return;}}}catch(e){}
-  db=seed();persist(true);
+  if(mode==='account'){db=readDb(storeKey)||emptyDb();return;}
+  db=readDb(KEY);if(!db){db=seed();persist(true);}
 }
 let saveTimer;
 function persist(now){
   clearTimeout(saveTimer);
-  const go=()=>{try{localStorage.setItem(KEY,JSON.stringify(db));saveOk=true;savedAt=Date.now();}catch(e){saveOk=false;}drawSave();};
+  const go=()=>{if(!db)return;try{localStorage.setItem(storeKey,JSON.stringify(db));saveOk=true;savedAt=Date.now();}catch(e){saveOk=false;}drawSave();schedulePush(1500);};
   now?go():saveTimer=setTimeout(go,400);
 }
 const folderOf=id=>db.folders.find(f=>f.id===id);
@@ -269,6 +306,237 @@ const pageOf=id=>db.pages.find(p=>p.id===id);
 const live=()=>db.pages.filter(p=>!p.deleted&&folderOf(p.folder));
 const fmtDate=t=>{const d=new Date(t),n=new Date();const day=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime();const diff=Math.round((day(n)-day(d))/86400000);const hm=d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});return diff===0?"Aujourd'hui "+hm:diff===1?'Hier':d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'});};
 const plural=(n,w)=>n+' '+w+(n>1?'s':'');
+
+/* ---------- Comptes et sauvegarde en ligne (Supabase) ----------
+   Pour activer les comptes, colle ici l'adresse du projet Supabase et sa clé publique
+   (« Project URL » et « Publishable key » / « anon key »). Ces deux valeurs peuvent être publiques :
+   chaque élève ne peut lire et modifier que ses propres notes (règles RLS dans supabase.sql). */
+const CLOUD={url:'',key:''};
+const cloudOn=!!(CLOUD.url&&CLOUD.key);
+const SK='cahier-session',MK='cahier-mode',LK='cahier-legacy-done';
+let mode='local',storeKey=KEY,sess=null,shadow={},lastPull='';
+const sync={state:'idle',at:0,msg:'',pending:0};
+const syncKey=()=>'cahier-y-'+sess.user.id;
+// Texte JSON stable (clés triées) pour comparer ce qui est sur l'appareil et ce qui est en ligne.
+function canon(v){if(Array.isArray(v))return'['+v.map(x=>x===undefined?'null':canon(x)).join(',')+']';if(v&&typeof v==='object')return'{'+Object.keys(v).filter(k=>v[k]!==undefined&&typeof v[k]!=='function').sort().map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}';const j=JSON.stringify(v);return j===undefined?'null':j;}
+function hash(str){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677);}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(h2>>>0).toString(36)+(h1>>>0).toString(36)+'.'+str.length;}
+// Chaque dossier, chaque page et les réglages sont une ligne séparée en ligne.
+function itemsOf(){const m=new Map();db.folders.forEach(f=>m.set('f:'+f.id,{...f,_t:false}));db.trashFolders.forEach(f=>m.set('f:'+f.id,{...f,_t:true}));db.pages.forEach(p=>m.set('p:'+p.id,p));m.set('settings',db.settings);return m;}
+function applyItem(id,data){
+  if(id==='settings'){if(data)db.settings=data;return;}
+  const k=id.slice(2);
+  if(id[0]==='f'){db.folders=db.folders.filter(f=>f.id!==k);db.trashFolders=db.trashFolders.filter(f=>f.id!==k);if(data){const f={...data},t=f._t;delete f._t;f.chapters=f.chapters||[];(t?db.trashFolders:db.folders).push(f);db.folders.sort((a,b)=>(a.created||0)-(b.created||0));}}
+  else if(id[0]==='p'){const i=db.pages.findIndex(p=>p.id===k);if(data){if(i>=0)db.pages[i]=data;else db.pages.push(data);}else if(i>=0)db.pages.splice(i,1);}
+}
+function jwtUser(t){try{const b=t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');const j=JSON.parse(decodeURIComponent(escape(atob(b+'==='.slice((b.length+3)%4)))));return{id:j.sub,email:j.email||''};}catch(e){return null;}}
+function setSession(j){
+  const user=j.user&&j.user.id?{id:j.user.id,email:j.user.email||''}:jwtUser(j.access_token);
+  sess={access_token:j.access_token,refresh_token:j.refresh_token,expires_at:+j.expires_at||Math.floor(Date.now()/1000)+(+j.expires_in||3600),user};
+  localStorage.setItem(SK,JSON.stringify(sess));
+}
+const offlineErr=()=>Object.assign(new Error('Pas de connexion Internet'),{offline:true});
+async function rawCall(path,opt,token){
+  const h={apikey:CLOUD.key,'Content-Type':'application/json',...(opt.headers||{})};
+  if(token)h.Authorization='Bearer '+token;
+  let r;try{r=await fetch(CLOUD.url.replace(/\/+$/,'')+path,{...opt,headers:h});}catch(e){throw offlineErr();}
+  const txt=await r.text();let j=null;try{j=txt?JSON.parse(txt):null;}catch(_){}
+  if(!r.ok){const e=new Error((j&&(j.msg||j.message||j.error_description||j.error))||('Erreur '+r.status));e.status=r.status;e.code=j&&(j.error_code||j.code||j.error);throw e;}
+  return j;
+}
+let refreshing=null;
+function refreshSession(){
+  if(!refreshing)refreshing=rawCall('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:sess.refresh_token})})
+    .then(j=>{const u=sess.user;setSession(j);if(!sess.user)sess.user=u;})
+    .catch(e=>{if(!e.offline&&e.status>=400&&e.status<500)e.authLost=true;throw e;})
+    .finally(()=>refreshing=null);
+  return refreshing;
+}
+async function api(path,opt={}){
+  if(!sess)throw Object.assign(new Error('Non connecté'),{authLost:true});
+  if(sess.expires_at*1000-60000<Date.now())await refreshSession();
+  try{return await rawCall(path,opt,sess.access_token);}
+  catch(e){if(e.status===401){await refreshSession();return rawCall(path,opt,sess.access_token);}throw e;}
+}
+function authMsg(e){
+  const c=String(e.code||''),m=String(e.message||'');
+  if(e.offline)return'Pas de connexion Internet. Réessaie quand tu es connecté.';
+  if(c==='invalid_credentials'||/invalid login/i.test(m))return'E-mail ou mot de passe incorrect.';
+  if(c==='user_already_exists'||/already registered/i.test(m))return'Un compte existe déjà avec cet e-mail. Connecte-toi plutôt.';
+  if(c==='weak_password'||/password/i.test(m)&&/6|short|weak/i.test(m))return'Mot de passe trop court : 6 caractères minimum.';
+  if(c==='email_not_confirmed')return'Ton e-mail n’est pas encore confirmé : ouvre le lien reçu par e-mail.';
+  if(c==='email_address_invalid'||c==='validation_failed'||/invalid.*email|email.*invalid/i.test(m))return'Cette adresse e-mail n’est pas valide.';
+  if(/rate|too many/i.test(c+m))return'Trop d’essais. Attends quelques minutes puis réessaie.';
+  if(c==='signup_disabled')return'La création de comptes est désactivée pour le moment.';
+  return'Erreur : '+m;
+}
+function setSync(state,msg){sync.state=state;sync.msg=msg||'';if(state==='ok')sync.at=Date.now();if(db)drawSave();renderAccount();}
+function saveSyncState(){if(sess)try{localStorage.setItem(syncKey(),JSON.stringify({shadow,lastPull}));}catch(e){}}
+function busyEditing(){return !!(ed.act||(document.activeElement&&document.activeElement.tagName==='TEXTAREA')||document.querySelector('.scrim,.menu'));}
+function pendingRows(){
+  const m=itemsOf(),rows=[];
+  m.forEach((v,id)=>{const c=canon(v),h=hash(c);if(shadow[id]!==h)rows.push({id,c,h});});
+  Object.keys(shadow).forEach(id=>{if(!m.has(id))rows.push({id,c:'null',h:null});});
+  return rows;
+}
+let pushT,syncBusy=false,again=0;
+function schedulePush(ms){if(mode!=='account')return;clearTimeout(pushT);pushT=setTimeout(()=>runSync(false),ms);}
+async function runSync(pull=true){
+  if(mode!=='account'||!sess)return;
+  if(syncBusy){again=Math.max(again,pull?2:1);return;}
+  syncBusy=true;
+  try{
+    if(!navigator.onLine)throw offlineErr();
+    setSync('busy');
+    if(pull&&!busyEditing())await pullNow();
+    await pushNow();
+    sync.pending=0;setSync('ok');
+  }catch(e){
+    try{sync.pending=pendingRows().length;}catch(_){}
+    if(e.offline)setSync('offline');else if(e.authLost)setSync('auth');else setSync('error',e.message);
+  }
+  syncBusy=false;
+  if(again){const p=again===2;again=0;runSync(p);}
+}
+async function pullNow(){
+  const since=lastPull?new Date(Date.parse(lastPull)-15000).toISOString():'';
+  let maxAt=lastPull,changed=false,off=0;const local=itemsOf();
+  for(;;){
+    const rows=await api('/rest/v1/cahier_items?select=id,data,updated_at&user_id=eq.'+sess.user.id+(since?'&updated_at=gte.'+encodeURIComponent(since):'')+'&order=updated_at.asc,id.asc&limit=200&offset='+off);
+    for(const r of rows){
+      if(!maxAt||Date.parse(r.updated_at)>Date.parse(maxAt))maxAt=r.updated_at;
+      const id=r.id,data=r.data,h=data==null?null:hash(canon(data));
+      const cur=local.get(id),lh=cur?hash(canon(cur)):null;
+      if(lh===h){if(h)shadow[id]=h;else delete shadow[id];continue;}
+      if(h&&shadow[id]===h)continue; // déjà connu : la version de l'appareil est plus récente et sera envoyée
+      if(!h&&shadow[id]===undefined&&!cur)continue;
+      const dirty=(lh||undefined)!==shadow[id];
+      // Les deux appareils ont changé la même chose : on garde la page modifiée le plus récemment.
+      if(dirty&&cur&&!(id[0]==='p'&&data&&(data.updated||0)>(cur.updated||0)))continue;
+      applyItem(id,data);if(h)shadow[id]=h;else delete shadow[id];
+      if(data)local.set(id,data);else local.delete(id);
+      changed=true;
+    }
+    if(rows.length<200)break;off+=rows.length;
+  }
+  lastPull=maxAt;saveSyncState();
+  if(changed){try{localStorage.setItem(storeKey,JSON.stringify(db));saveOk=true;savedAt=Date.now();}catch(e){saveOk=false;}refreshAfterPull();}
+}
+async function pushNow(){
+  const rows=pendingRows();sync.pending=rows.length;if(!rows.length)return;
+  let batch=[],size=0;
+  const send=async()=>{
+    if(!batch.length)return;
+    const uid=JSON.stringify(sess.user.id);
+    const body='['+batch.map(r=>'{"user_id":'+uid+',"id":'+JSON.stringify(r.id)+',"data":'+r.c+'}').join(',')+']';
+    await api('/rest/v1/cahier_items?on_conflict=user_id,id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body});
+    batch.forEach(r=>{if(r.h)shadow[r.id]=r.h;else delete shadow[r.id];});saveSyncState();batch=[];size=0;
+  };
+  for(const r of rows){if(size&&size+r.c.length>800000)await send();batch.push(r);size+=r.c.length;}
+  await send();
+}
+function refreshAfterPull(){
+  if(ed.p){const np=pageOf(ed.p.id);if(!np||np.deleted||!folderOf(np.folder)){route();return;}if(np!==ed.p){ed.p=np;ed.undo=[];ed.redo=[];ed.sel=null;buildSheets();drawTools();updUndo();}return;}
+  const q=$('#q');if(q&&document.activeElement===q){$('#hb').innerHTML=homeBody();requestAnimationFrame(drawThumbs);drawSave();}else route();
+}
+
+/* Écran de connexion */
+let authSignup=false;
+function showAuth(sub){
+  closeEditor();
+  $('#app').hidden=true;$('#auth').hidden=false;
+  $('#aerr').textContent='';$('#aerr').className='aerr';
+  if(sess&&sess.user)$('#aform').email.value=sess.user.email||'';
+  if(sub)$('#asub').textContent=sub;
+  drawAuth();
+}
+function drawAuth(){
+  $('#atitle').textContent=authSignup?'Créer un compte':'Connexion';
+  $('#ago').textContent=authSignup?'Créer mon compte':'Se connecter';
+  $('#aswitch').textContent=authSignup?'J’ai déjà un compte : me connecter':'Pas encore de compte ? Créer un compte';
+  $('#aform').pw.autocomplete=authSignup?'new-password':'current-password';
+  $('#aform').pw.placeholder=authSignup?'6 caractères minimum':'';
+}
+$('#aswitch').onclick=()=>{authSignup=!authSignup;$('#aerr').textContent='';drawAuth();};
+$('#alocal').onclick=()=>{localStorage.setItem(MK,'local');sess=null;$('#auth').hidden=true;$('#app').hidden=false;startLocal();};
+$('#aform').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const f=e.target,email=f.email.value.trim().toLowerCase(),pw=f.pw.value,err=$('#aerr'),go=$('#ago');
+  err.className='aerr';
+  if(!/^\S+@\S+\.\S+$/.test(email)){err.textContent='Écris une adresse e-mail valide.';f.email.focus();return;}
+  if(pw.length<6){err.textContent='Le mot de passe doit faire au moins 6 caractères.';f.pw.focus();return;}
+  err.textContent='';go.disabled=true;const label=go.textContent;go.textContent='Un instant…';
+  try{
+    const j=authSignup?await rawCall('/auth/v1/signup',{method:'POST',body:JSON.stringify({email,password:pw})})
+                      :await rawCall('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email,password:pw})});
+    if(!j||!j.access_token){err.className='aok';err.textContent='Compte créé ! Ouvre l’e-mail de confirmation que tu viens de recevoir, puis reviens ici pour te connecter.';authSignup=false;drawAuth();return;}
+    setSession(j);if(!sess.user||!sess.user.id)throw new Error('Réponse inattendue du serveur');
+    localStorage.removeItem(MK);f.pw.value='';
+    $('#auth').hidden=true;$('#app').hidden=false;
+    history.replaceState(null,'','#accueil');
+    startAccount(authSignup);authSignup=false;
+  }catch(ex){err.textContent=authMsg(ex);}
+  finally{go.disabled=false;if(go.textContent==='Un instant…')go.textContent=label;}
+});
+function startLocal(){mode='local';storeKey=KEY;sync.state='off';load();route();}
+function startAccount(isNew){
+  mode='account';storeKey='cahier-u-'+sess.user.id;shadow={};lastPull='';
+  try{const y=JSON.parse(localStorage.getItem(syncKey())||'null');if(y){shadow=y.shadow||{};lastPull=y.lastPull||'';}}catch(e){}
+  sync.state='idle';sync.msg='';load();route();
+  if(isNew)toast('Bienvenue ! Ton compte est prêt.');
+  offerImport();runSync();
+}
+function offerImport(){
+  if(localStorage.getItem(LK))return;
+  const old=readDb(KEY);if(!old)return;
+  const nf=old.folders.length,np=old.pages.filter(p=>!p.deleted).length;
+  if(!nf&&!np){localStorage.setItem(LK,'1');return;}
+  setTimeout(()=>{
+    const s=dialog(`<h3>Ajouter tes anciennes notes à ton compte ?</h3><p>Cet appareil contient des notes créées avant les comptes : ${plural(nf,'dossier')} et ${plural(np,'page')}. Tu peux les ajouter à ton compte pour les retrouver partout.</p>`,()=>{
+      const has=new Set([...db.folders,...db.trashFolders].map(f=>f.id)),hp=new Set(db.pages.map(p=>p.id));
+      old.folders.forEach(f=>{if(!has.has(f.id))db.folders.push(f);});old.trashFolders.forEach(f=>{if(!has.has(f.id))db.trashFolders.push(f);});
+      old.pages.forEach(p=>{if(!hp.has(p.id))db.pages.push(p);});
+      localStorage.setItem(LK,'1');persist(true);route();toast('Anciennes notes ajoutées à ton compte');
+    },'Les ajouter');
+    s.querySelector('[data-x]').textContent='Non merci';
+    s.querySelector('[data-x]').addEventListener('click',()=>localStorage.setItem(LK,'1'));
+  },300);
+}
+function logout(){
+  const b=document.querySelector('[data-act=logout]');if(b){b.disabled=true;b.textContent='Envoi des dernières modifications…';}
+  runSync(false).finally(()=>{
+    let n=0;try{n=pendingRows().length;}catch(_){}
+    renderAccount();
+    dialog(`<h3>Se déconnecter ?</h3><p>${n?`<b style="color:var(--danger)">Attention : ${plural(n,'modification')} n’${n>1?'ont':'a'} pas encore été envoyée${n>1?'s':''} en ligne (pas d’Internet ?). Si tu te déconnectes maintenant, ${n>1?'elles seront perdues':'elle sera perdue'}.</b><br><br>`:''}Tes notes seront retirées de cet appareil, mais elles restent sur ton compte : reconnecte-toi pour les retrouver.</p>`,()=>{
+      if(sess){const t=sess.access_token;rawCall('/auth/v1/logout',{method:'POST'},t).catch(()=>{});
+        localStorage.removeItem(storeKey);localStorage.removeItem(syncKey());}
+      localStorage.removeItem(SK);sess=null;db=null;mode='local';shadow={};lastPull='';clearTimeout(pushT);
+      history.replaceState(null,'','#accueil');$('#aform').reset();authSignup=false;showAuth('Connecte-toi pour retrouver tes cours sur tous tes appareils.');
+    },n?'Me déconnecter quand même':'Se déconnecter',true);
+  });
+}
+function vAccount(){
+  if(!cloudOn)return `<div class="top"><h1>Mon compte</h1></div><div class="acc"><p>Les comptes ne sont pas encore activés sur ce site. Tes notes sont enregistrées sur cet appareil.</p></div>`;
+  if(mode!=='account')return `<div class="top"><h1>Mon compte</h1></div><div class="acc"><div class="em">Pas connecté</div><p>Tu utilises Cahier sans compte : tes notes restent seulement sur cet appareil. Avec un compte, tes dossiers et pages sont sauvegardés en ligne et tu les retrouves sur n’importe quel appareil.</p><div class="acts" style="justify-content:flex-start"><button class="btn pri" data-act="login">Se connecter ou créer un compte</button></div></div>`;
+  const st=sync.state,hm=t=>new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  const line=st==='ok'?`Tout est sauvegardé en ligne${sync.at?' (à '+hm(sync.at)+')':''}.`:st==='busy'||st==='idle'?'Synchronisation en cours…':st==='offline'?`Pas d’Internet pour le moment. ${sync.pending?plural(sync.pending,'modification')+' en attente, envoyée'+(sync.pending>1?'s':'')+' automatiquement au retour d’Internet.':'Tes notes restent sur l’appareil.'}`:st==='auth'?'Ta session a expiré. Reconnecte-toi pour reprendre la sauvegarde en ligne (tes notes restent sur l’appareil).':`La sauvegarde en ligne a échoué : ${esc(sync.msg)}. Tes notes restent sur l’appareil, on réessaie bientôt.`;
+  return `<div class="top"><h1>Mon compte</h1></div><div class="acc"><div><p>Connecté avec</p><div class="em">${esc(sess.user.email||'ton compte')}</div></div><p id="accline">${line}</p><p>Pour retrouver tes cours sur un autre appareil (iPad, ordinateur, téléphone), ouvre Cahier et connecte-toi avec le même e-mail et le même mot de passe.</p><div class="acts" style="justify-content:flex-start">${st==='auth'?'<button class="btn pri" data-act="relogin">Me reconnecter</button>':'<button class="btn" data-act="syncnow">Synchroniser maintenant</button>'}<button class="btn danger" data-act="logout">Se déconnecter</button></div></div>`;
+}
+function renderAccount(){if(location.hash==='#compte'&&db&&$('#editor').hidden)$('#view').innerHTML=vAccount();}
+function boot(){
+  if(cloudOn){
+    const hp=new URLSearchParams(location.hash.slice(1));
+    if(hp.get('access_token')){try{setSession({access_token:hp.get('access_token'),refresh_token:hp.get('refresh_token'),expires_in:hp.get('expires_in'),expires_at:hp.get('expires_at')});}catch(e){}history.replaceState(null,'',location.pathname+'#accueil');}
+    else if(hp.get('error_description')){history.replaceState(null,'',location.pathname+'#accueil');setTimeout(()=>toast(hp.get('error_description').replace(/\+/g,' ')),500);}
+    if(!sess)try{sess=JSON.parse(localStorage.getItem(SK)||'null');}catch(e){sess=null;}
+    if(sess&&sess.user&&sess.user.id){startAccount();return;}
+    sess=null;
+    if(localStorage.getItem(MK)!=='local'){showAuth();return;}
+  }
+  startLocal();
+}
+addEventListener('online',()=>runSync());
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')runSync();else runSync(false);});
+setInterval(()=>{if(document.visibilityState==='visible')runSync();},30000);
 
 /* ---------- Petits composants ---------- */
 function toast(msg,undoFn){
@@ -387,9 +655,21 @@ function drawThumbs(){
 /* ---------- Vues ---------- */
 let chap='all',query='',curFolder=null;
 function drawSave(){
-  const n=live().length,el=$('#save');
+  if(!db)return;
+  const n=live().length,el=$('#save'),hm=t=>new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  if(mode==='account'){
+    const st=sync.state,em=esc(sess.user.email||'');
+    el.className='save'+(st==='error'||st==='auth'?' err':st==='ok'?' ok':'');
+    el.innerHTML=st==='ok'?`<b>Sauvegardé en ligne</b>${em}${sync.at?' · à '+hm(sync.at):''}`
+      :st==='offline'?`<b>Hors ligne</b>Enregistré sur l’appareil, envoyé au retour d’Internet.`
+      :st==='auth'?`<b>Reconnecte-toi</b>Ta session a expiré. Touche ici.`
+      :st==='error'?`<b>Sauvegarde en ligne en échec</b>Nouvel essai bientôt. Tes notes restent sur l’appareil.`
+      :`<b>Synchronisation…</b>${em}`;
+    if(!saveOk)el.innerHTML+='<br>Stockage de l’appareil plein.';
+  }else{
   el.className='save'+(saveOk?'':' err');
-  el.innerHTML=saveOk?`<b>Sauvegardé sur cet appareil</b>${plural(n,'page')}${savedAt?' · à '+new Date(savedAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):''}`:'<b>Sauvegarde impossible</b>Ce navigateur bloque le stockage : tes notes seront perdues en fermant la page.';
+  el.innerHTML=saveOk?`<b>Sauvegardé sur cet appareil</b>${plural(n,'page')}${savedAt?' · à '+hm(savedAt):''}${cloudOn?'<br>Pas de compte : touche ici pour te connecter.':''}`:'<b>Sauvegarde impossible</b>Ce navigateur bloque le stockage : tes notes seront perdues en fermant la page.';
+  }
   const nf=live().filter(p=>p.fav).length,nt=db.pages.filter(p=>p.deleted).length+db.trashFolders.length;
   $('#nfav').textContent=nf||'';$('#ntrash').textContent=nt||'';
 }
@@ -435,6 +715,7 @@ function vTrash(){
 }
 function route(){
   closeMenu();
+  if(!db)return;
   const h=location.hash.slice(1)||'accueil';
   if(h.startsWith('page-')){const p=pageOf(h.slice(5));if(p&&!p.deleted&&folderOf(p.folder)){openEditor(p);return;}location.replace('#accueil');return;}
   closeEditor();
@@ -444,6 +725,7 @@ function route(){
   else if(h==='favoris')html=vList('Favoris',live().filter(p=>p.fav).sort((a,b)=>b.updated-a.updated),IC.star,'Aucun favori','Touche « … » sur une page puis « Ajouter aux favoris » pour la retrouver ici.');
   else if(h==='partages')html=vShared();
   else if(h==='corbeille')html=vTrash();
+  else if(h==='compte')html=vAccount();
   else{html=vHome();nav='accueil';}
   $('#view').innerHTML=html;
   document.querySelectorAll('[data-nav]').forEach(a=>{const on=a.dataset.nav===nav;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
@@ -453,6 +735,10 @@ function route(){
 $('#view').addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;const d=t.dataset,f=curFolder;
   if(d.act==='newfolder')newFolder();
+  else if(d.act==='login'){authSignup=false;showAuth();}
+  else if(d.act==='relogin'){authSignup=false;showAuth('Ta session a expiré. Reconnecte-toi pour reprendre la sauvegarde en ligne.');}
+  else if(d.act==='syncnow')runSync();
+  else if(d.act==='logout')logout();
   else if(d.act==='newpage')newPage(f);
   else if(d.act==='newchap')newChapter(f);
   else if(d.act==='foldermenu')menu(t,[['Renommer ou changer la couleur',()=>editFolder(f)],['Nouveau chapitre',()=>newChapter(f)],'-',['Mettre le dossier à la corbeille',()=>deleteFolder(f),true]]);
@@ -640,10 +926,9 @@ $('#emore').onclick=e=>{const p=ed.p;menu(e.currentTarget,[
   ...(p.sheets.length>1?[['Supprimer la dernière page',()=>{snap();p.sheets.pop();touched();buildSheets();toast('Page supprimée',()=>$('#undo').click());},true]]:[]),
   ['Mettre à la corbeille',()=>{const f=p.folder;trashPage(p,()=>{location.hash='dossier-'+f;});},true]]);};
 
-load();
 window.addEventListener('hashchange',route);
+boot();
 if(document.fonts)document.fonts.ready.then(()=>{if(ed.p)buildSheets();else drawThumbs();});
-route();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
