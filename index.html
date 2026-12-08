@@ -311,7 +311,7 @@ const plural=(n,w)=>n+' '+w+(n>1?'s':'');
    Pour activer les comptes, colle ici l'adresse du projet Supabase et sa clé publique
    (« Project URL » et « Publishable key » / « anon key »). Ces deux valeurs peuvent être publiques :
    chaque élève ne peut lire et modifier que ses propres notes (règles RLS dans supabase.sql). */
-const CLOUD={url:'',key:''};
+const CLOUD={url:'https://ghcvwppdwfjrwwyjmxoo.supabase.co',key:'sb_publishable_SQG46R4gJW9rYd0QQ6iw_A_uteVJXAt'};
 const cloudOn=!!(CLOUD.url&&CLOUD.key);
 const SK='cahier-session',MK='cahier-mode',LK='cahier-legacy-done';
 let mode='local',storeKey=KEY,sess=null,shadow={},lastPull='';
